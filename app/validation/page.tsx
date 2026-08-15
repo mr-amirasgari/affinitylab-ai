@@ -1,0 +1,6 @@
+'use client';
+import { useProject } from '@/features/project/project-context';
+import { ValidationSummary } from '@/features/validation/validation-summary';
+import { ValidationTable } from '@/features/validation/validation-table';
+import { StatusBadge } from '@/components/status-badge';
+export default function ValidationPage(){const {activeProject,updateActiveProject}=useProject();if(!activeProject)return <div className="empty">Open a project first.</div>;return <div><div className="page-head"><div><h1>Experimental Validation</h1><p>Keep predicted, experimental and validated information explicitly separated throughout the research workflow.</p></div><StatusBadge kind="experimental"/></div><ValidationSummary records={activeProject.validationRecords}/><section className="card" style={{marginTop:16}}><div className="research-note"><b>User-entered only:</b> an experimental status appears only after you enter a measurement. A variant becomes validated only when you explicitly mark the comparison complete.</div><div style={{height:12}}/><ValidationTable project={activeProject} onUpdate={record=>updateActiveProject(p=>({...p,validationRecords:p.validationRecords.map(r=>r.variantId===record.variantId?record:r)}))}/></section></div>}

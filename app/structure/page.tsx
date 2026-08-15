@@ -1,0 +1,7 @@
+'use client';
+import { useState } from 'react';
+import { useProject } from '@/features/project/project-context';
+import { MolecularViewer } from '@/features/structure/molecular-viewer';
+import { StatusBadge } from '@/components/status-badge';
+
+export default function StructurePage(){const {activeProject}=useProject();const variants=activeProject?.variants.slice(0,30)??[];const [id,setId]=useState(variants[0]?.id??'');const selected=variants.find(v=>v.id===id);if(!activeProject)return <div className="empty">Open a project first.</div>; const chain=selected?.chain==='Heavy'?'B':selected?.chain==='Light'?'A':'B';return <div><div className="page-head"><div><h1>3D Structure Viewer</h1><p>Interactive browser rendering for showing antibody, antigen, prepared CDR regions and a selected mutation position.</p></div><StatusBadge kind="demo"/></div><div className="research-note"><b>Prepared structure demo:</b> the bundled coordinates are illustrative for UI demonstration and are not a structure prediction or experimental structure claim.</div><section className="card" style={{marginTop:16}}><div className="field" style={{maxWidth:340,marginBottom:12}}><label>Variant to inspect</label><select className="select" value={id} onChange={e=>setId(e.target.value)}>{variants.map(v=><option key={v.id} value={v.id}>{v.chain} · {v.notation} · {v.cdrLabel??'Framework'}</option>)}</select></div><MolecularViewer selectedResidue={selected?{chain,position:selected.position}:null}/></section></div>}

@@ -1,0 +1,8 @@
+'use client';
+import { useMemo } from 'react';
+import { useProject } from '@/features/project/project-context';
+import { WeightsPanel } from '@/features/ranking/weights-panel';
+import { rankVariants } from '@/features/ranking/score';
+import { StatusBadge } from '@/components/status-badge';
+
+export default function RankingPage(){const {activeProject,updateActiveProject}=useProject(); const ranked=useMemo(()=>activeProject?rankVariants(activeProject.variants,activeProject.rankingWeights):[],[activeProject]); if(!activeProject)return <div className="empty">Open a project first.</div>; return <div><div className="page-head"><div><h1>Variant Ranking</h1><p>Interactive multi-objective ranking. Change the weights and the order is recalculated immediately in the browser.</p></div><StatusBadge kind="simulated"/></div><section className="card"><h3>Objective weights</h3><WeightsPanel weights={activeProject.rankingWeights} onChange={w=>updateActiveProject(p=>({...p,rankingWeights:w}))}/></section><section className="card" style={{marginTop:16}}><div className="table-wrap"><table className="table"><thead><tr><th>RANK</th><th>VARIANT</th><th>AFFINITY</th><th>STABILITY</th><th>DEVELOPABILITY</th><th>RISK</th><th>WEIGHTED SCORE</th></tr></thead><tbody>{ranked.slice(0,100).map((v,i)=><tr key={v.id}><td><b>#{i+1}</b></td><td className="mono">{v.notation}</td><td>{Math.round(v.predictions!.affinity*100)}</td><td>{Math.round(v.predictions!.stability*100)}</td><td>{Math.round(v.predictions!.developability*100)}</td><td>{Math.round(v.predictions!.aggregationRisk*100)}</td><td className="score">{v.score!.toFixed(3)}</td></tr>)}</tbody></table></div></section></div>}
